@@ -1,0 +1,80 @@
+<!-- Telegram Mini App: тест речевого развития -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{--bg:#FBF7F0;--card:#FFFFFF;--ink:#2B2420;--ink-soft:#7A6E60;--border:#EAE0CF;--accent:#5B4B8A;--accent-soft:#EFEAF8;--good:#6E8F5C;--good-soft:#EAF1E3;--warn:#C9902E;--warn-soft:#FBF0DC;--alert:#B5563F;--alert-soft:#F8E9E3;--radius:22px;}
+  *{box-sizing:border-box;}
+  .tgq-root{font-family:'Manrope',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:20px 16px 40px;display:flex;justify-content:center;}
+  .tgq-shell{width:100%;max-width:420px;}
+  .tgq-eyebrow{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+  .tgq-h1{font-family:'Baloo 2',cursive;font-size:28px;line-height:1.15;margin:0 0 10px;}
+  .tgq-p{font-size:15px;line-height:1.55;color:var(--ink-soft);margin:0 0 20px;}
+  .tgq-bubble{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 20px 20px;position:relative;box-shadow:0 2px 0 var(--border);}
+  .tgq-bubble::after{content:'';position:absolute;left:34px;bottom:-11px;width:22px;height:22px;background:var(--card);border-right:1px solid var(--border);border-bottom:1px solid var(--border);border-bottom-left-radius:6px;transform:rotate(45deg);}
+  .tgq-ages{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;}
+  .tgq-age-btn{font-family:'Manrope',sans-serif;font-size:15px;font-weight:700;padding:14px 10px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);color:var(--ink);cursor:pointer;transition:.15s ease;}
+  .tgq-cta{width:100%;font-family:'Manrope',sans-serif;font-size:16px;font-weight:800;padding:15px 18px;border-radius:14px;border:none;background:var(--accent);color:#fff;cursor:pointer;margin-top:6px;}
+  .tgq-cta.secondary{background:transparent;color:var(--accent);border:1.5px solid var(--accent);margin-top:10px;}
+  .tgq-progress{display:flex;gap:6px;margin-bottom:18px;}
+  .tgq-dot{flex:1;height:8px;border-radius:5px;background:var(--border);}
+  .tgq-dot.on{background:var(--accent);}
+  .tgq-qnum{font-size:13px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;}
+  .tgq-question{font-family:'Baloo 2',cursive;font-size:21px;line-height:1.3;margin:0 0 18px;}
+  .tgq-options{display:flex;flex-direction:column;gap:10px;}
+  .tgq-opt{text-align:left;font-family:'Manrope',sans-serif;font-size:15px;font-weight:600;padding:14px 16px;border-radius:14px;border:1.5px solid var(--border);background:var(--bg);color:var(--ink);cursor:pointer;}
+  .tgq-result-badge{display:inline-block;font-size:13px;font-weight:800;padding:6px 12px;border-radius:999px;margin-bottom:14px;}
+  .tgq-result-badge.good{background:var(--good-soft);color:var(--good);}
+  .tgq-result-badge.warn{background:var(--warn-soft);color:var(--warn);}
+  .tgq-result-badge.alert{background:var(--alert-soft);color:var(--alert);}
+  .tgq-disclaimer{font-size:12px;line-height:1.5;color:var(--ink-soft);margin-top:16px;padding-top:14px;border-top:1px dashed var(--border);}
+  .tgq-back{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--ink-soft);margin-top:16px;cursor:pointer;background:none;border:none;width:100%;}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<div class="tgq-root"><div class="tgq-shell" id="tgq-app"></div></div>
+<script>
+(function(){
+  const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
+  if(tg){tg.ready();tg.expand();}
+  const CENTER_NAME="Вершина — развитие и речь";
+  const CHANNEL_URL="https://t.me/vershinamoskva";
+  const BOOKING_URL="https://t.me/neyro_vershina_bot?start=diagnostic";
+  const bank={
+    "2-3":{label:"2–3 года",questions:["Строит фразы из 2–3 слов («мама дай сок»)?","Каждую неделю появляются новые слова в речи?","Называет знакомые предметы и части тела?","Кроме «м», «п», «б» использует другие согласные («т», «д», «н», «к»)?","Выполняет простые просьбы, понимает вас без труда?","Пытается задавать вопросы интонацией («мама?», «где киса?»)?"]},
+    "3-4":{label:"3–4 года",questions:["Строит предложения из 3–4 слов?","Использует прошедшее и будущее время («пойду», «ходил»)?","Незнакомые люди понимают хотя бы половину его речи?","Задаёт вопросы «почему», «где», «когда»?","Верно произносит гласные и простые согласные (р, л, ш ещё не считаются)?","Может простыми фразами рассказать, что произошло?"]},
+    "4-5":{label:"4–5 лет",questions:["Речь понятна практически всем взрослым, включая незнакомых?","Использует предложения с «потому что», «если», «когда»?","В большинстве случаев верно согласует слова в роде, числе, падеже?","Может пересказать короткую сказку или мультфильм своими словами?","Верно использует предлоги: в, на, под, из-за, между?","Длинные слова не путает местами?"]},
+    "5-6":{label:"5–6 лет",questions:["Произносит все звуки речи, включая «р» и «л»?","Может поддержать диалог на разные темы?","Использует богатый словарный запас, подбирает синонимы?","Может объяснить значение простых слов?","Хорошо различает на слух «с»–«ш», «р»–«л»?","Речь грамматически правильна почти всегда?"]},
+    "6-7":{label:"6–7 лет",questions:["Все звуки чисто звучат и в словах, и в связной речи?","Составляет связный рассказ по картинке?","Умеет назвать первый и последний звук в слове?","Речь плавная, без запинок и повторов?","Может пересказать небольшой текст по порядку?","Свободно строит сложные грамматические конструкции?"]}
+  };
+  const opts=[{label:"Да, уверенно",score:2},{label:"Иногда / не всегда",score:1},{label:"Пока нет",score:0}];
+  let s={age:null,q:0,score:0};
+  const root=document.getElementById('tgq-app');
+  function render(){if(!s.age)return intro();if(s.q<bank[s.age].questions.length)return question();return result();}
+  function intro(){
+    root.innerHTML=`<div class="tgq-eyebrow">${CENTER_NAME}</div><h1 class="tgq-h1">Соответствует ли речь вашего ребёнка возрасту?</h1><p class="tgq-p">6 коротких вопросов, 2 минуты. В конце — расшифровка и рекомендации логопеда.</p><div class="tgq-bubble"><div class="tgq-qnum">Шаг 1 из 2</div><div class="tgq-question" style="font-size:18px;">Сколько лет ребёнку?</div><div class="tgq-ages" id="ag"></div></div><div class="tgq-disclaimer">Тест носит ориентировочный характер.</div>`;
+    const g=document.getElementById('ag');
+    Object.keys(bank).forEach(k=>{const b=document.createElement('button');b.className='tgq-age-btn';b.textContent=bank[k].label;b.onclick=()=>{s.age=k;s.q=0;s.score=0;render();};g.appendChild(b);});
+  }
+  function question(){
+    const q=bank[s.age].questions[s.q],total=bank[s.age].questions.length;
+    let dots='';for(let i=0;i<total;i++)dots+=`<div class="tgq-dot ${i<s.q?'on':''}"></div>`;
+    root.innerHTML=`<div class="tgq-progress">${dots}</div><div class="tgq-bubble"><div class="tgq-qnum">Вопрос ${s.q+1} из ${total} · ${bank[s.age].label}</div><div class="tgq-question">${q}</div><div class="tgq-options" id="op"></div></div>`;
+    const w=document.getElementById('op');
+    opts.forEach(o=>{const b=document.createElement('button');b.className='tgq-opt';b.textContent=o.label;b.onclick=()=>{s.score+=o.score;s.q++;render();};w.appendChild(b);});
+  }
+  function result(){
+    const max=bank[s.age].questions.length*2,pct=s.score/max;
+    const tier=pct>=0.83?'good':pct>=0.5?'warn':'alert';
+    const c={
+      good:{badge:'В пределах нормы',title:'Речь развивается хорошо',text:`По ответам речь ребёнка соответствует ориентирам ${bank[s.age].label}. Поддерживайте речевую активность дома — играми и упражнениями.`},
+      warn:{badge:'Есть на что обратить внимание',title:'Часть навыков стоит подтянуть',text:'Некоторые пункты «иногда» или «нет» — хороший момент добавить речевые игры в ежедневную рутину.'},
+      alert:{badge:'Рекомендуем консультацию',title:'Стоит показать ребёнка логопеду',text:'По нескольким пунктам речь отстаёт от ориентиров. Это решаемо — чем раньше начать, тем быстрее результат.'}
+    }[tier];
+    root.innerHTML=`<div class="tgq-bubble"><span class="tgq-result-badge ${tier}">${c.badge}</span><h2 class="tgq-h1" style="font-size:22px;">${c.title}</h2><p class="tgq-p">${c.text}</p><p style="font-size:13px;color:var(--ink-soft)">Результат: ${s.score} из ${max} баллов</p></div><button class="tgq-cta" id="c1">Получить план речевых игр в Telegram</button><button class="tgq-cta secondary" id="c2">Записаться на бесплатную диагностику</button><button class="tgq-back" id="c3">Пройти тест заново</button><div class="tgq-disclaimer">Тест не заменяет очную диагностику логопеда.</div>`;
+    document.getElementById('c1').onclick=()=>open(CHANNEL_URL);
+    document.getElementById('c2').onclick=()=>open(BOOKING_URL);
+    document.getElementById('c3').onclick=()=>{s={age:null,q:0,score:0};render();};
+    if(tg&&tg.MainButton){tg.MainButton.setText('Получить план в Telegram');tg.MainButton.show();tg.MainButton.onClick(()=>open(CHANNEL_URL));}
+  }
+  function open(url){if(tg&&tg.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');}
+  render();
+})();
+</script>
